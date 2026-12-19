@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Tic Tac Toe</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #202052, #090914 65%);
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game {
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 32px;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #00eaff, #bd55ff);
+    background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    color: #9292b9;
+    margin: 10px 0 30px;
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+.scoreboard {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.score {
+    flex: 1;
+    background: #17172d;
+    border: 1px solid #38385c;
+    padding: 15px;
+    border-radius: 15px;
+}
+
+.score h3 {
+    font-size: 13px;
+    color: #aaaaca;
+}
+
+.score p {
+    font-size: 28px;
+    margin-top: 8px;
+    font-weight: bold;
+}
+
+.x-score { color: #00eaff; }
+.o-score { color: #c16aff; }
+
+.status {
+    color: #d6d6ff;
+    font-size: 17px;
+    margin-bottom: 18px;
+    min-height: 22px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 15px;
+    background: #131326;
+    border: 1px solid #36365e;
+    border-radius: 20px;
+    box-shadow: 0 0 35px #693cff22;
+}
+
+.cell {
+    aspect-ratio: 1;
+    border: 1px solid #353554;
+    border-radius: 14px;
+    background: #20203b;
+    color: white;
+    font-size: 55px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.cell:active {
+    transform: scale(0.92);
+}
+
+.cell.x {
+    color: #00eaff;
+    text-shadow: 0 0 18px #00eaff;
+}
+
+.cell.o {
+    color: #c16aff;
+    text-shadow: 0 0 18px #c16aff;
+}
+
+.cell.win {
+    background: #33335b;
+    border-color: white;
+    animation: pulse 0.7s infinite alternate;
+}
+
+@keyframes pulse {
+    from { box-shadow: 0 0 5px #a855ff; }
+    to { box-shadow: 0 0 22px #a855ff; }
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.action {
+    flex: 1;
+    padding: 15px 8px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(100deg, #00bde8, #884cff);
+    color: white;
+}
+
+.secondary {
+    background: #252542;
+    border: 1px solid #55557a;
+}
+
+.footer {
+    color: #68688b;
+    margin-top: 30px;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+<h1>TIC TAC TOE</h1>
+<p class="subtitle">NEON BATTLE ARENA</p>
+
+<div class="scoreboard">
+    <div class="score">
+        <h3>PLAYER X</h3>
+        <p class="x-score" id="scoreX">0</p>
+    </div>
+
+    <div class="score">
+        <h3>PLAYER O</h3>
+        <p class="o-score" id="scoreO">0</p>
+    </div>
+</div>
+
+<p class="status" id="status">Player X's turn</p>
+
+<div class="board" id="board">
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+</div>
+
+<div class="buttons">
+    <button class="action" onclick="restart()">RESTART</button>
+    <button class="action secondary" onclick="newGame()">NEW GAME</button>
+</div>
+
+<p class="footer">DESIGNED FOR CHAMPIONS</p>
+
+</div>
+
+<script>
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+
+let currentPlayer = "X";
+let gameActive = true;
+let board = ["","","","","","","","",""];
+let scoreX = 0;
+let scoreO = 0;
+
+const winningPatterns = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+];
+
+cells.forEach((cell, index) => {
+    cell.addEventListener("click", () => {
+        if (!gameActive || board[index] !== "") return;
+
+        board[index] = currentPlayer;
+        cell.textContent = currentPlayer;
+        cell.classList.add(currentPlayer.toLowerCase());
+
+        checkWinner();
+    });
+});
+
+function checkWinner() {
+    let winnerPattern = null;
+
+    for (let pattern of winningPatterns) {
+        const [a,b,c] = pattern;
+
+        if (board[a] && board[a] === board[b] &&
+            board[a] === board[c]) {
+            winnerPattern = pattern;
+            break;
+        }
+    }
+
+    if (winnerPattern) {
+        gameActive = false;
+
+        winnerPattern.forEach(i => {
+            cells[i].classList.add("win");
+        });
+
+        if (currentPlayer === "X") {
+            scoreX++;
+            document.getElementById("scoreX").textContent = scoreX;
+        } else {
+            scoreO++;
+            document.getElementById("scoreO").textContent = scoreO;
+        }
+
+        statusText.textContent = "🏆 Player " + currentPlayer + " Wins!";
+        return;
+    }
+
+    if (!board.includes("")) {
+        gameActive = false;
+        statusText.textContent = "🤝 It's a Draw!";
+        return;
+    }
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    statusText.textContent = "Player " + currentPlayer + "'s turn";
+}
+
+function restart() {
+    board = ["","","","","","","","",""];
+    gameActive = true;
+    currentPlayer = "X";
+
+    cells.forEach(cell => {
+        cell.textContent = "";
+        cell.className = "cell";
+    });
+
+    statusText.textContent = "Player X's turn";
+}
+
+function newGame() {
+    scoreX = 0;
+    scoreO = 0;
+
+    document.getElementById("scoreX").textContent = 0;
+    document.getElementById("scoreO").textContent = 0;
+
+    restart();
+}
+</script>
+
+</body>
+</html>
